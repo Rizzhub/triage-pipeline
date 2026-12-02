@@ -1,0 +1,9 @@
+external_id,source,raw_text
+lead-001,email,"Hi team, I'm Rohan from Acme Logistics (rohan@acmelogistics.io). Looking to automate our invoice processing ASAP. Budget around $8k, need something live next month."
+lead-002,dm,"hey saw your demo, we process ~400 inbound DMs/week and want to start asap. ping me on telegram @vikram_ops"
+lead-003,transcript,"Call notes - Priya from FinEdge Solutions: asked about webhook retries and fallback routing to NEEDS_REVIEW, timeline next month."
+lead-004,form,"Quick inquiry from Meera Nair at Kaveri Health (meera@kaverihealth.in). We want a partnership to integrate triage into our patient intake portal. Low urgency, exploring Q1."
+lead-005,slack,"Invalid source test - should be isolated as SKIPPED_MALFORMED or DROPPED."
+lead-006,email,""
+lead-007,,""
+lead-008,dm,"asdf qwer zxcv 1234 ???"
