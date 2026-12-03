@@ -7,3 +7,4 @@ pydantic
 google-genai
 python-dotenv
 psycopg
+zone

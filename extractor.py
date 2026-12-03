@@ -8,6 +8,9 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from zoneinfo import ZoneInfo
+IST = ZoneInfo("Asia/Kolkata")
+
 load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key)
@@ -36,7 +39,7 @@ class ExtractedLead(BaseModel):
 
     external_id: str | None = None
     operation_time: str = Field(
-        default_factory=lambda: datetime.now().strftime("%d/%m/%y %H:%M:%S")
+        default_factory=lambda: datetime.now(IST).strftime("%d/%m/%y %H:%M:%S %Z")
     )
     contact_name: str | None = None
     email: str | None = None
