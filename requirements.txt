@@ -1,7 +1,9 @@
+fastapi
+uvicorn
+streamlit
+pandas
+requests
+pydantic
 google-genai
 python-dotenv
-json
-os
-sys
-pydantic
-
+psycopg
