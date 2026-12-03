@@ -11,6 +11,6 @@ data = {
 " next month."
 }
 
-requests.post(url = "https://triage-pipeline-api1.onrender.com/api/ingest", json = data)  
+res = requests.post(url = "http://127.0.0.1:8000/api/ingest/?webhook_url=https://bin.webhookrelay.com/v1/webhooks/3eeabd77-a354-4ad6-8afd-2d158b6e2931", json = data)  
 
-    
+print(res.json())

@@ -14,10 +14,6 @@ from triage import triage
 
 app = FastAPI()
 
-def get_webhook():
-    with open("param.json") as f:
-        params = json.load(f)
-        return params["webhook_url"]
 
 def process_data(
     items: list[DataItem],
@@ -57,7 +53,7 @@ def process_data(
     }
 
     if send_to_hook:
-        target_url = get_webhook()
+        target_url = webhook_url
         if target_url:
             try:
                 resp = requests.post(target_url, json=leads, timeout=15.0)
@@ -79,4 +75,5 @@ def ingest_ui(items: list[DataItem]):
 
 @app.post("/api/ingest")
 def ingest_api(item: DataItem, webhook_url: str | None = None):
-    _ = process_data([item], send_to_hook=True, webhook_url=webhook_url)
+    print(webhook_url)
+    _ = process_data([item], send_to_hook=True, webhook_url = webhook_url)
