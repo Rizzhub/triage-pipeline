@@ -2,6 +2,7 @@ from pydantic import BaseModel
 
 import requests
 
+#for testing only
 
 data = {
 "source": "email",
@@ -10,6 +11,5 @@ data = {
 " next month."
 }
 
-res = requests.post(url = "http://localhost:8000/api/ingest", json = data)  
+requests.post(url = "http://localhost:8000/api/ingest", json = data)  
 
-print(res.json())
