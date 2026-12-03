@@ -11,5 +11,6 @@ data = {
 " next month."
 }
 
-requests.post(url = "http://localhost:8000/api/ingest", json = data)  
+requests.post(url = "https://triage-pipeline-api1.onrender.com/api/ingest", json = data)  
 
+    
