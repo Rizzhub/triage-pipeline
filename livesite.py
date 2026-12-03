@@ -1,9 +1,8 @@
 import csv
 import io
-import json
 import os
-from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import requests
 import streamlit as st
@@ -13,23 +12,11 @@ from webhook_tester import test_webhook_post
 st.set_page_config(page_title="Lead Intake", layout="wide")
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000").rstrip("/")
-DASHBOARD_URL = os.getenv("DASHBOARD_URL", "http://localhost:8502").rstrip("/")
-WEBHOOK_CONFIG_PATH = "param.json"
+DASHBOARD_URL = os.getenv("DASHBOARD_URL", "").rstrip("/")
 DEFAULT_WEBHOOK_URL = "https://google.com"
-
 
 SOURCE_OPTIONS = ["email", "form", "dm", "transcript"]
 REQUIRED_COLUMNS = {"source", "raw_text"}
-
-
-def set_webhook_url(input_) -> str:
-    with open(WEBHOOK_CONFIG_PATH) as f:
-        params = json.load(f)
-        params["webhook_url"] = input_
-    with open(WEBHOOK_CONFIG_PATH, "w") as f:
-        json.dump(params, f)
-
-
 
 for key, default in {
     "status_logs": [],
@@ -38,6 +25,7 @@ for key, default in {
 }.items():
     if key not in st.session_state:
         st.session_state[key] = default
+
 
 def _call_ingest(payload: list[dict[str, Any]], timeout: float = 45.0) -> tuple[bool, int | None, Any]:
     url = f"{BACKEND_URL}/ui/ingest"
@@ -237,11 +225,6 @@ with tab_bulk:
 
 with tab_post:
     st.subheader("Direct POST Endpoint & Webhook Relay")
-    st.markdown("**Ingest POST Link**")
-    st.code(f"{BACKEND_URL}/ui/ingest", language="text")
-    st.caption(
-        'Send a JSON array of lead objects (`[{"source": "email", "raw_text": "...", "external_id": "optional"}]`) via `POST` to the link above.'
-    )
 
     webhook_input = st.text_input(
         "Output Webhook URL",
@@ -249,22 +232,31 @@ with tab_post:
         placeholder="https://...",
         key="post_webhook_url_input",
     )
-    st.session_state.webhook_url = webhook_input.strip()
-    set_webhook_url(webhook_input.strip())
+    cleaned_webhook = webhook_input.strip()
+    st.session_state.webhook_url = cleaned_webhook
 
-    w_col2, _ = st.columns([1.4, 4.0])
+    post_ingest_url = (
+        f"{BACKEND_URL}/api/ingest/?webhook_url={quote(cleaned_webhook, safe='')}"
+        if cleaned_webhook
+        else f"{BACKEND_URL}/api/ingest/"
+    )
 
-    with w_col2:
-        if st.button("Test POST Webhook", key="btn_test_post_webhook"):
-            with st.spinner("Testing webhook POST..."):
-                probe_res = test_webhook_post(webhook_input)
-            st.session_state.status_logs.append(
-                f"[WEBHOOK TEST] valid_post={probe_res.is_valid_post} | status={probe_res.status_code} | {probe_res.message} -> {probe_res.url}"
-            )
-            if probe_res.is_valid_post:
-                st.success(probe_res.message)
-            else:
-                st.error(probe_res.message)
+    st.markdown("**Ingest POST Link**")
+    st.code(post_ingest_url, language="text")
+    st.caption(
+        'Send a JSON array of lead objects (`[{"source": "email", "raw_text": "...", "external_id": "optional"}]`) via `POST` to the link above.'
+    )
+
+    if st.button("Test POST Webhook", key="btn_test_post_webhook"):
+        with st.spinner("Testing webhook POST..."):
+            probe_res = test_webhook_post(cleaned_webhook)
+        st.session_state.status_logs.append(
+            f"[WEBHOOK TEST] valid_post={probe_res.is_valid_post} | status={probe_res.status_code} | {probe_res.message} -> {probe_res.url}"
+        )
+        if probe_res.is_valid_post:
+            st.success(probe_res.message)
+        else:
+            st.error(probe_res.message)
 
 if st.session_state.status_logs:
     st.divider()
