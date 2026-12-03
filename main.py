@@ -14,8 +14,6 @@ from triage import triage
 
 app = FastAPI()
 
-
-
 def get_webhook():
     with open("param.json") as f:
         params = json.load(f)
