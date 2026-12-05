@@ -220,10 +220,7 @@ def check_website(domain: str) -> dict[str, Any]:
             return {"status_code": None, "title": None, "error": f"blocked unsafe url: {exc}"}
         except urllib.error.URLError as exc:
             reason = exc.reason
-            if isinstance(reason, socket.timeout) or "timed out" in str(reason).lower():
-                last_error = f"http: {url} timed out after {HTTP_TIMEOUT}s"
-            else:
-                last_error = f"http: {url} unreachable ({reason})"
+            last_error = f"http: {url} unreachable ({reason})"
         except socket.timeout:
             last_error = f"http: {url} timed out after {HTTP_TIMEOUT}s"
         except Exception as exc:  # noqa: BLE001

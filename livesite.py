@@ -98,21 +98,38 @@ def _parse_response(
 
 def _parse_csv(file_bytes: bytes) -> tuple[list[dict[str, Any]], list[str]]:
     text = file_bytes.decode("utf-8-sig", errors="replace")
-    reader = csv.DictReader(io.StringIO(text))
+    sample = "\n".join(text.splitlines()[:5])
+    delimiter = ","
+    if sample.strip():
+        try:
+            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+            delimiter = dialect.delimiter
+        except csv.Error:
+            if ";" in sample and "," not in sample:
+                delimiter = ";"
+            elif "\t" in sample and "," not in sample:
+                delimiter = "\t"
+
+    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
     if reader.fieldnames is None:
         raise ValueError("CSV file is empty or missing a header row.")
 
-    headers = {h.strip() for h in reader.fieldnames if h}
+    headers = {h.strip().lstrip("\ufeff").lower() for h in reader.fieldnames if h}
     missing = REQUIRED_COLUMNS - headers
     if missing:
-        raise ValueError(f"Missing required column(s): {', '.join(sorted(missing))}")
+        found = ", ".join(sorted(headers)) if headers else "(none)"
+        raise ValueError(
+            f"Missing required column(s): {', '.join(sorted(missing))}. Found headers: {found}"
+        )
 
     valid_items: list[dict[str, Any]] = []
     skipped_logs: list[str] = []
 
     for row_num, raw_row in enumerate(reader, start=2):
         cleaned = {
-            (k.strip() if k else ""): (v.strip() if isinstance(v, str) else "")
+            (k.strip().lstrip("\ufeff").lower() if k else ""): (
+                v.strip() if isinstance(v, str) else ""
+            )
             for k, v in raw_row.items()
             if k is not None
         }
