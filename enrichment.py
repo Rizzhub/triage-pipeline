@@ -43,7 +43,6 @@ from typing import Any
 try:
     import dns.exception
     import dns.resolver
-
     HAS_DNSPYTHON = True
 except ImportError:  # optional dependency
     HAS_DNSPYTHON = False

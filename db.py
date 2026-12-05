@@ -8,9 +8,9 @@ from typing import Any
 from dotenv import load_dotenv
 import psycopg
 from psycopg.rows import dict_row
+
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL", "")
-
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()

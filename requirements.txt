@@ -7,3 +7,5 @@ pydantic
 google-genai
 python-dotenv
 psycopg
+dnspython
+dotenv
